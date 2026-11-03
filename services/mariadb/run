@@ -18,7 +18,9 @@ else
 	DB_SAFE="/usr/bin/mariadbd-safe"
 fi
 
+#
 # Function to handle clean shutdown
+#
 shutdown_mariadb() {
 	if pgrep -x mariadbd >/dev/null 2>&1; then
 		echo "Shutting down MariaDB cleanly..."
@@ -29,11 +31,15 @@ shutdown_mariadb() {
 	fi
 }
 
+#
 # Trap SIGTERM and call shutdown function
+#
 trap 'shutdown_mariadb' SIGTERM
 
+#
 # Log the selected MariaDB server binary version without requiring database
 # credentials.
+#
 mariadb_version="$("${DB_SERVER}" --version 2>/dev/null | sed -n 's/.* Ver \([^ ]*\).*/\1/p' || true)"
 if [[ -n "${mariadb_version}" ]]; then
 	echo "ownCloud startup: MariaDB ${mariadb_version}"
@@ -41,12 +47,16 @@ else
 	echo "ownCloud startup: MariaDB version unavailable"
 fi
 
+#
 # Start the selected MariaDB server in the background. The runtime selector
 # only chooses 10.11 for new data or after an explicit upgrade request.
+#
 "${DB_SAFE}" --defaults-file=/etc/mysql/my.cnf --basedir="${DB_BASEDIR}" \
 	--datadir="${DATADIR}" --socket=/run/mysqld/mysqld.sock \
 	--pid-file=/run/mysqld/mysqld.pid --user=abc --skip-syslog --binlog-format=MIXED &
 DB_SAFE_PID=$!
 
+#
 # Wait for the MariaDB process to finish (keeps the container running).
+#
 wait "${DB_SAFE_PID}"
