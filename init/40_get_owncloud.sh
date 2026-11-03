@@ -1,6 +1,8 @@
 #!/bin/bash
+#
 # Install the pinned current server on a clean volume, then select its runtime
 # from the version already present on persistent volumes.
+#
 set -Eeuo pipefail
 
 APP_DIR="${CONFIG:-/config}/www/owncloud"
@@ -37,7 +39,9 @@ fi
 
 [[ -f "${VERSION_FILE}" ]] || fail "Cannot find ${VERSION_FILE} after install."
 
+#
 # Read the release string without executing application code.
+#
 OC_VERSION="$(awk -F"'" '/^\$OC_VersionString[[:space:]]*=/{print $2; exit}' "${VERSION_FILE}")"
 if [[ -z "${OC_VERSION}" ]]; then
 	# Older releases may only expose the numeric version array.
@@ -63,8 +67,10 @@ case "${OC_MAJOR}" in
 		;;
 esac
 
+#
 # Keep an existing database on its detected MariaDB version unless the
 # operator explicitly enables an upgrade and selects a target version.
+#
 MARIADB_UPGRADE="${MARIADB_UPGRADE:-0}"
 case "${MARIADB_UPGRADE}" in
 	0|1) ;;
@@ -121,7 +127,9 @@ printf '%s\n' "${OC_VERSION}" > "${RUNTIME_DIR}/owncloud-version"
 printf '%s\n' "${PHP_VERSION}" > "${RUNTIME_DIR}/php-version"
 printf '%s\n' "${TARGET_DB_VERSION}" > "${RUNTIME_DIR}/mariadb-version"
 
+#
 # Preserve the historical app-data ownership model used by this image.
+#
 chown -R root:abc "${APP_DIR}"
 for writable_dir in apps apps-external config updater; do
 	if [[ -d "${APP_DIR}/${writable_dir}" ]]; then
