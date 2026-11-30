@@ -2,6 +2,8 @@
 
 This image contains the ownCloud web application, nginx, PHP-FPM, Redis, and MariaDB.
 
+If this container is useful to you, a one-time or monthly donation helps support ongoing updates, testing, and maintenance. [**Donate via PayPal**](https://www.paypal.com/us/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=EJGPC7B5CS66E)
+
 ## Runtime selection
 
 A clean install starts with ownCloud 11.0.1, PHP 8.3, and MariaDB 10.11.19. The ownCloud and MariaDB releases are pinned in the build so a rebuild is repeatable.
